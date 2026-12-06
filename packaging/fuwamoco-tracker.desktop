@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=FUWAMOCO Watch Tracker
+GenericName=Stream watch-time tracker
+Comment=Track hours spent watching FUWAMOCO live and VODs
+Exec=fuwamoco-tracker
+Icon=fuwamoco-tracker
+Terminal=false
+Categories=AudioVideo;Video;Utility;
+Keywords=hololive;fuwamoco;vtuber;timer;tracker;
+StartupWMClass=fuwamoco-tracker

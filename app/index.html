@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fde8f1">
+  <meta name="description" content="A cute tracker for hours spent watching FUWAMOCO, live and VODs.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="FWMC Tracker">
+  <title>FUWAMOCO Watch Tracker</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="paws" aria-hidden="true"></div>
+
+  <header class="top">
+    <h1><span class="fuwa">FUWA</span><span class="moco">MOCO</span> <small>watch tracker</small></h1>
+  </header>
+
+  <main>
+    <!-- HOME -->
+    <section id="tab-home" class="tab active" aria-label="Home">
+      <div class="stage" id="stage">
+        <img id="pup-fuwa" class="pup" alt="Fuwawa" src="assets/sprites/fuwa_sit.webp" width="160" height="160">
+        <div class="bubble" id="bubble" role="status">bau bau!</div>
+        <img id="pup-moco" class="pup" alt="Mococo" src="assets/sprites/moco_sit.webp" width="160" height="160">
+      </div>
+
+      <div class="card timer-card" id="timerCard">
+        <div class="mode" role="radiogroup" aria-label="What are you watching?">
+          <button class="mode-btn live" data-kind="live" role="radio" aria-checked="true">● Live</button>
+          <button class="mode-btn vod" data-kind="vod" role="radio" aria-checked="false">▶ VOD</button>
+        </div>
+        <div class="now-title" id="nowTitle"></div>
+        <div class="clock" id="clock">0:00:00</div>
+        <div class="timer-btns">
+          <button class="btn primary" id="startBtn">Start watching</button>
+          <button class="btn ghost hidden" id="pauseBtn">Pause</button>
+          <button class="btn ghost hidden" id="stopBtn">Stop &amp; save</button>
+        </div>
+      </div>
+
+      <div class="stats">
+        <div class="stat live"><span class="label">Live</span><span class="val" id="totLive">0h</span></div>
+        <div class="stat vod"><span class="label">VODs</span><span class="val" id="totVod">0h</span></div>
+        <div class="stat all"><span class="label">Combined</span><span class="val" id="totAll">0h</span></div>
+      </div>
+      <div class="card periods">
+        <div><span>Today</span><b id="pToday">0m</b></div>
+        <div><span>This week</span><b id="pWeek">0m</b></div>
+        <div><span>This month</span><b id="pMonth">0m</b></div>
+        <div><span>Streak</span><b id="pStreak">0 days</b></div>
+      </div>
+      <div class="milestone card" id="milestone"></div>
+
+      <div class="card next" id="nextCard">
+        <h2>Next stream</h2>
+        <div id="nextBody" class="muted">Add a Holodex API key in Settings to see upcoming streams.</div>
+      </div>
+    </section>
+
+    <!-- STREAMS -->
+    <section id="tab-streams" class="tab" aria-label="Streams">
+      <div class="row-head">
+        <h2>Live &amp; upcoming</h2>
+        <button class="btn small ghost" id="refreshBtn">Refresh</button>
+      </div>
+      <p class="muted small" id="holoStatus"></p>
+      <ul class="vids" id="upcomingList"></ul>
+      <h2>Recent streams (VODs)</h2>
+      <ul class="vids" id="pastList"></ul>
+      <p class="muted small credit">Stream data from <a href="https://holodex.net" target="_blank" rel="noopener">Holodex</a>.</p>
+    </section>
+
+    <!-- LOG -->
+    <section id="tab-log" class="tab" aria-label="Log">
+      <div class="card">
+        <h2>Add time by hand</h2>
+        <form id="addForm" class="add-form">
+          <label>Type
+            <select name="kind"><option value="live">Live</option><option value="vod">VOD</option></select>
+          </label>
+          <label>Date <input type="date" name="date" required></label>
+          <label>Hours <input type="number" name="h" min="0" max="48" value="1" inputmode="numeric"></label>
+          <label>Minutes <input type="number" name="m" min="0" max="59" value="0" inputmode="numeric"></label>
+          <label class="wide">Stream (optional) <input type="text" name="title" placeholder="FUWAMOCO MORNING ep..." maxlength="200"></label>
+          <button class="btn primary wide" type="submit">Add</button>
+        </form>
+      </div>
+      <h2>History</h2>
+      <div id="logList"></div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section id="tab-settings" class="tab" aria-label="Settings">
+      <div class="card">
+        <h2>Holodex API key</h2>
+        <p class="small muted">Log in at <a href="https://holodex.net" target="_blank" rel="noopener">holodex.net</a>, open <b>Settings → Account</b>, and copy your API key. It stays on this device only.</p>
+        <input type="password" id="apiKey" placeholder="paste key here" autocomplete="off" spellcheck="false">
+        <label class="check"><input type="checkbox" id="incCollabs" checked> Include collabs on other channels</label>
+        <button class="btn primary" id="saveKey">Save</button>
+      </div>
+      <div class="card" id="dropboxCard">
+        <h2>Dropbox sync</h2>
+        <p class="small muted" id="dbxStatus">Sync your hours between your phone and PC through your own Dropbox.</p>
+        <div id="dbxOff">
+          <details class="small">
+            <summary><b>One-time setup (2 minutes)</b></summary>
+            <ol class="steps">
+              <li>Open the <a href="https://www.dropbox.com/developers/apps/create" target="_blank" rel="noopener">Dropbox App Console</a> and create an app: <b>Scoped access</b> → <b>App folder</b> → any name (e.g. <i>fwmc-tracker-yourname</i>).</li>
+              <li>In the app's <b>Permissions</b> tab tick <b>files.content.write</b> and <b>files.content.read</b>, then <b>Submit</b>.</li>
+              <li>Copy the <b>App key</b> from the <b>Settings</b> tab and paste it below. Use the same key on every device.</li>
+            </ol>
+          </details>
+          <input type="text" id="dbxKey" placeholder="Dropbox app key" autocomplete="off" spellcheck="false">
+          <button class="btn primary" id="dbxConnect">Connect Dropbox</button>
+          <div id="dbxCodeRow" class="hidden">
+            <p class="small muted">Approve in the Dropbox tab, then copy the code it shows and paste it here:</p>
+            <input type="text" id="dbxCode" placeholder="paste code" autocomplete="off" spellcheck="false">
+            <button class="btn primary" id="dbxFinish">Finish</button>
+          </div>
+        </div>
+        <div id="dbxOn" class="hidden btn-row">
+          <button class="btn primary" id="dbxSync">Sync now</button>
+          <button class="btn ghost" id="dbxDisconnect">Disconnect</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Backup file</h2>
+        <p class="small muted">Your hours are saved on this device. Export a backup file any time, or import one (it merges, no duplicates).</p>
+        <div class="btn-row">
+          <button class="btn ghost" id="exportBtn">Export</button>
+          <label class="btn ghost file">Import<input type="file" id="importFile" accept="application/json,.json"></label>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Danger zone</h2>
+        <button class="btn danger" id="resetBtn">Delete all history</button>
+      </div>
+      <p class="small muted center">Fan-made, not affiliated with hololive or COVER Corp. 🐾</p>
+    </section>
+  </main>
+
+  <nav class="tabs" aria-label="Sections">
+    <button data-tab="home" class="active"><span>🏠</span>Home</button>
+    <button data-tab="streams"><span>📅</span>Streams</button>
+    <button data-tab="log"><span>📒</span>Log</button>
+    <button data-tab="settings"><span>⚙️</span>Settings</button>
+  </nav>
+
+  <div class="toast" id="toast" role="alert"></div>
+
+  <script src="js/store.js"></script>
+  <script src="js/holodex.js"></script>
+  <script src="js/sync.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

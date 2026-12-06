@@ -1,0 +1,58 @@
+#!/bin/sh
+# FUWAMOCO Watch Tracker launcher.
+# Serves the app on a fixed localhost port (so your saved hours stay put)
+# and opens it in an app window.
+set -eu
+
+APPDIR="${FWMC_APPDIR:-/usr/share/fuwamoco-tracker}"
+PORT="${FWMC_PORT:-47823}"
+URL="http://127.0.0.1:${PORT}/"
+DATA="${XDG_DATA_HOME:-$HOME/.local/share}/fuwamoco-tracker"
+mkdir -p "$DATA"
+
+server_up() {
+    python3 - "$PORT" <<'PY' 2>/dev/null
+import socket, sys
+s = socket.socket(); s.settimeout(0.3)
+sys.exit(0 if s.connect_ex(("127.0.0.1", int(sys.argv[1]))) == 0 else 1)
+PY
+}
+
+STARTED=""
+if ! server_up; then
+    python3 -m http.server "$PORT" --bind 127.0.0.1 --directory "$APPDIR" >"$DATA/server.log" 2>&1 &
+    STARTED=$!
+    i=0
+    while ! server_up && [ $i -lt 30 ]; do sleep 0.1; i=$((i + 1)); done
+fi
+
+cleanup() { [ -n "$STARTED" ] && kill "$STARTED" 2>/dev/null || true; }
+
+case "${1:-}" in
+    --serve)  # just run the server, no browser
+        if [ -z "$STARTED" ]; then echo "Already running on $URL"; exit 0; fi
+        echo "Serving on $URL (Ctrl+C to stop)"
+        trap cleanup INT TERM
+        wait "$STARTED"
+        exit 0 ;;
+    --url) echo "$URL"; exit 0 ;;
+    -h|--help)
+        echo "usage: fuwamoco-tracker [--serve|--url]"; exit 0 ;;
+esac
+
+# Prefer a Chromium-family browser in app mode with its own profile: it gets
+# a clean window and the launcher can stop the server when you close it.
+for b in chromium google-chrome-stable google-chrome brave vivaldi-stable microsoft-edge-stable; do
+    if command -v "$b" >/dev/null 2>&1; then
+        trap cleanup EXIT INT TERM
+        "$b" --app="$URL" --user-data-dir="$DATA/browser" --class=fuwamoco-tracker --no-first-run >/dev/null 2>&1
+        exit 0
+    fi
+done
+
+# Fallback: default browser. The server keeps running in the background so
+# the page works; stop it later with: pkill -f "http.server $PORT"
+if [ -n "$STARTED" ]; then
+    echo "Opened in your default browser. Server PID $STARTED keeps running on port $PORT."
+fi
+xdg-open "$URL" >/dev/null 2>&1 &

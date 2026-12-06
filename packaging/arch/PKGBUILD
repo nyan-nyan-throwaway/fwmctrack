@@ -1,0 +1,19 @@
+# Maintainer: you <you@example.com>
+# Build from inside a clone of the repo:
+#   cd packaging/arch && makepkg -si
+pkgname=fuwamoco-tracker
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="Cute tracker for hours spent watching FUWAMOCO live streams and VODs"
+arch=('any')
+url="https://github.com/YOUR_GITHUB_NAME/fuwamoco-tracker"
+license=('MIT')
+depends=('python' 'xdg-utils')
+optdepends=('chromium: open in its own app window (any Chromium-based browser works)')
+source=()
+sha256sums=()
+
+package() {
+    cd "$startdir/../.."
+    make DESTDIR="$pkgdir" PREFIX=/usr install
+}
