@@ -35,7 +35,7 @@
     const verifier = randomVerifier();
     const challenge = b64url(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier)));
     pending = { verifier, appKey };
-    try { sessionStorage.setItem(KEY + '-pkce', JSON.stringify(pending)); } catch (e) { /* ignore */ }
+    try { localStorage.setItem(KEY + '-pkce', JSON.stringify(pending)); } catch (e) { /* ignore */ }
     const url = new URL(AUTH);
     url.searchParams.set('client_id', appKey);
     url.searchParams.set('response_type', 'code');
@@ -46,7 +46,7 @@
   }
 
   async function finishConnect(code) {
-    if (!pending) { try { pending = JSON.parse(sessionStorage.getItem(KEY + '-pkce')); } catch (e) { /* ignore */ } }
+    if (!pending) { try { pending = JSON.parse(localStorage.getItem(KEY + '-pkce')); } catch (e) { /* ignore */ } }
     if (!pending) throw new Error('Tap "Connect Dropbox" first');
     const body = new URLSearchParams({ code: code.trim(), grant_type: 'authorization_code', code_verifier: pending.verifier, client_id: pending.appKey });
     const res = await fetch(TOKEN, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body });
@@ -54,7 +54,7 @@
     if (!res.ok || !j.refresh_token) throw new Error(j.error_description || 'Dropbox did not accept that code');
     cfg = { appKey: pending.appKey, refresh: j.refresh_token, access: j.access_token, exp: Date.now() + (j.expires_in - 60) * 1000, account: j.account_id };
     pending = null;
-    try { sessionStorage.removeItem(KEY + '-pkce'); } catch (e) { /* ignore */ }
+    try { localStorage.removeItem(KEY + '-pkce'); } catch (e) { /* ignore */ }
     save();
     return syncNow();
   }
@@ -151,6 +151,7 @@
     get state() { return cfg.state || (connected() ? 'ok' : 'off'); },
     get detail() { return cfg.detail || ''; },
     get appKey() { return cfg.appKey || (pending && pending.appKey) || ''; },
+    get signingIn() { try { return !!localStorage.getItem(KEY + '-pkce'); } catch (e) { return false; } },
     on(f) { listeners.push(f); },
     onRemoteChange: null,
   };

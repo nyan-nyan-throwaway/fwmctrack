@@ -359,14 +359,24 @@
     st.replaceChildren(el('span', { class: 'sync-dot ' + state }), text);
   }
   $('#dbxKey').value = Sync.appKey;
+  // Phones block tabs opened after an await, so we prepare the link first and
+  // let the user tap a real link to open Dropbox.
   $('#dbxConnect').addEventListener('click', async () => {
+    $('#dbxOpen').classList.remove('hidden');
     try {
       const url = await Sync.beginConnect($('#dbxKey').value);
-      window.open(url, '_blank', 'noopener');
+      $('#dbxOpen').href = url;
       $('#dbxCodeRow').classList.remove('hidden');
-      $('#dbxCode').focus();
+      $('#dbxConnect').textContent = 'Start over';
+      $('#dbxOpen').scrollIntoView({ block: 'center', behavior: 'smooth' });
     } catch (e) { toast(e.message); }
   });
+  if (!Sync.connected() && Sync.signingIn) {
+    // came back after the app was closed mid sign-in: let them paste the code
+    $('#dbxCodeRow').classList.remove('hidden');
+    $('#dbxOpen').classList.add('hidden');
+    $('#dbxConnect').textContent = 'Start over';
+  }
   $('#dbxFinish').addEventListener('click', async () => {
     const code = $('#dbxCode').value.trim();
     if (!code) { toast('Paste the code from Dropbox'); return; }

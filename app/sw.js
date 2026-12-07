@@ -1,5 +1,5 @@
 /* Offline cache for the app shell. Bump VERSION when you change files. */
-const VERSION = 'fwmc-v10';
+const VERSION = 'fwmc-v11';
 const SHELL = [
   './', './index.html', './style.css', './manifest.webmanifest',
   './js/store.js', './js/holodex.js', './js/sync.js', './js/app.js',
