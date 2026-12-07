@@ -177,7 +177,7 @@
     if (t.all > 0) {
       ms.classList.add('show');
       ms.replaceChildren(
-        el('div', { class: 'small' }, el('b', {}, `${(next - h).toFixed(1)}h`), ` to the ${next}-hour milestone 🐾`),
+        el('div', { class: 'small' }, el('b', {}, `${(next - h).toFixed(1)}h`), ` to the ${next}-hour milestone`),
         el('div', { class: 'bar' }, el('i', { style: `width:${((h % MILESTONE_H) / MILESTONE_H * 100).toFixed(1)}%` })));
     }
   }
@@ -189,7 +189,7 @@
       Store.data.lastMilestone = reached;
       Store.save();
       celebrate(`${reached} HOURS! BAU BAU!`);
-      toast(`🎉 ${reached} hours of FUWAMOCO!`);
+      toast(`${reached} hours of FUWAMOCO!`);
     }
   }
 
@@ -227,7 +227,7 @@
     ])) : [el('li', { class: 'muted small' }, 'Nothing scheduled right now. Check their X/Twitter for the weekly schedule!')]));
 
     past.replaceChildren(...holo.recent.map(v => vidCard(v, [
-      el('button', { class: 'btn small vod', onclick: () => startFor('vod', v) }, '▶ Watch VOD + track'),
+      el('button', { class: 'btn small vod', onclick: () => startFor('vod', v) }, el('span', { class: 'tri' }), ' Watch VOD + track'),
       el('button', { class: 'btn small ghost', onclick: () => { Store.add('vod', v.duration * 1000, Date.now(), { videoId: v.id, title: v.title }); toast(`Logged ${durSec(v.duration)} VOD`); checkMilestone(); renderLog(); tick(); } }, `+ log all ${durSec(v.duration)}`),
     ])));
 
@@ -289,7 +289,7 @@
           el('div', { class: 'info' },
             el('b', {}, hm(s.ms)), ' ', el('span', { class: 'small muted' }, s.kind === 'live' ? 'live' : 'VOD'),
             el('div', {}, s.title || new Date(s.end).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }))),
-          el('button', { 'aria-label': 'Delete', onclick: () => { if (confirm('Delete this session?')) { Store.remove(s.id); renderLog(); tick(); } } }, '✕')));
+          el('button', { 'aria-label': 'Delete', onclick: () => { if (confirm('Delete this session?')) { Store.remove(s.id); renderLog(); tick(); } } }, '×')));
       }
     }
     if (Store.data.sessions.length > 300) out.push(el('p', { class: 'muted small center' }, 'Showing the latest 300 sessions.'));
@@ -371,7 +371,7 @@
     const code = $('#dbxCode').value.trim();
     if (!code) { toast('Paste the code from Dropbox'); return; }
     $('#dbxFinish').disabled = true;
-    try { await Sync.finishConnect(code); toast('Dropbox connected! 🐾'); $('#dbxCode').value = ''; $('#dbxCodeRow').classList.add('hidden'); }
+    try { await Sync.finishConnect(code); toast('Dropbox connected!'); $('#dbxCode').value = ''; $('#dbxCodeRow').classList.add('hidden'); }
     catch (e) { toast(e.message); }
     $('#dbxFinish').disabled = false;
     renderSync();

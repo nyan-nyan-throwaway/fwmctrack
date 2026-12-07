@@ -33,7 +33,7 @@
       <div class="card timer-card" id="timerCard">
         <div class="mode" role="radiogroup" aria-label="What are you watching?">
           <button class="mode-btn live" data-kind="live" role="radio" aria-checked="true">● Live</button>
-          <button class="mode-btn vod" data-kind="vod" role="radio" aria-checked="false">▶ VOD</button>
+          <button class="mode-btn vod" data-kind="vod" role="radio" aria-checked="false"><span class="tri"></span> VOD</button>
         </div>
         <div class="now-title" id="nowTitle"></div>
         <div class="clock" id="clock">0:00:00</div>
@@ -141,15 +141,15 @@
         <h2>Danger zone</h2>
         <button class="btn danger" id="resetBtn">Delete all history</button>
       </div>
-      <p class="small muted center">Fan-made, not affiliated with hololive or COVER Corp. 🐾</p>
+      <p class="small muted center">Fan-made, not affiliated with hololive or COVER Corp.</p>
     </section>
   </main>
 
   <nav class="tabs" aria-label="Sections">
-    <button data-tab="home" class="active"><span>🏠</span>Home</button>
-    <button data-tab="streams"><span>📅</span>Streams</button>
-    <button data-tab="log"><span>📒</span>Log</button>
-    <button data-tab="settings"><span>⚙️</span>Settings</button>
+    <button data-tab="home" class="active"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>Home</button>
+    <button data-tab="streams"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Streams</button>
+    <button data-tab="log"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11M9 8h6"/></svg>Log</button>
+    <button data-tab="settings"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>Settings</button>
   </nav>
 
   <div class="toast" id="toast" role="alert"></div>
